@@ -1,5 +1,6 @@
 import { BLOG_FONTS, BLOG_FONT_SIZES, blogFontName, blogTextColor, renderBlogContent } from './blog-content.js';
-import { safeUrl } from './site-content.js';
+import { detailPath, safeUrl } from './site-content.js';
+import { normalizeBlogSlug, slugify } from './slugs.js';
 
 const modal = document.getElementById('blog-modal');
 const form = document.getElementById('blog-form');
@@ -15,11 +16,22 @@ const coverImage = document.getElementById('blog-image-preview');
 const editorStatus = document.getElementById('blog-editor-status');
 const inlineImage = document.getElementById('blog-inline-image');
 const saveButton = document.getElementById('blog-save-button');
+const slugPreview = document.getElementById('blog-slug-preview');
+let currentSlug = '';
 let selection;
 let coverObjectUrl;
 
 for (const font of BLOG_FONTS) fontFamily.add(new Option(font, font));
 for (const size of BLOG_FONT_SIZES) fontSize.add(new Option(`${size} px`, String(size)));
+
+function previewSlug() {
+  const input = fields.slug.value.trim();
+  const slug = input ? normalizeBlogSlug(input) : currentSlug || slugify(fields.title.value);
+  slugPreview.textContent = slug ? location.origin + detailPath('blog', slug) : '';
+}
+
+fields.title.addEventListener('input', previewSlug);
+fields.slug.addEventListener('input', previewSlug);
 
 function previewCover() {
   if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl);
@@ -39,6 +51,9 @@ function open(blog) {
   document.getElementById('blog-modal-title').textContent = blog ? 'Chỉnh sửa bài viết' : 'Thêm bài viết';
   fields.blogId.value = blog?.id || '';
   fields.title.value = blog?.title || '';
+  currentSlug = blog?.slug || '';
+  fields.slug.value = currentSlug;
+  previewSlug();
   fields.category.value = blog?.category || 'Dinh Dưỡng';
   if (!fields.category.value) fields.category.value = 'Dinh Dưỡng';
   fields.coverUrl.value = blog?.image_url || '';
@@ -208,9 +223,16 @@ form.addEventListener('submit', async event => {
     editorStatus.textContent = 'Vui lòng nhập tiêu đề và nội dung bài viết.';
     return;
   }
+  const slug = fields.slug.value.trim();
+  if (slug && !normalizeBlogSlug(slug)) {
+    editorStatus.textContent = 'Chỉ nhập phần sau /blog/, ví dụ sua-hat-nha-lam.';
+    fields.slug.focus();
+    return;
+  }
   const blog = {
     id: fields.blogId.value,
     title,
+    slug,
     category: fields.category.value,
     image_url: fields.coverUrl.value.trim(),
     content: clean.children.length ? clean.innerHTML : `<p>${clean.innerHTML}</p>`,

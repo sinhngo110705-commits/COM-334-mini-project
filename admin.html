@@ -181,6 +181,7 @@
     #blog-content :is(h1, h2, h3, h4, h5, h6) { color: #1e293b; }
     #blog-content a { color: #245a39; }
     #blog-content :is(th, td) { border-color: #cbd5e1; }
+    .blog-slug-preview { display: block; margin-top: 5px; color: #cbd5e1; overflow-wrap: anywhere; }
     .blog-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
     .blog-form-actions .admin-btn { width: auto; margin: 0; }
     #blog-editor-status { color: #cbd5e1; margin-top: 12px; }
@@ -555,6 +556,12 @@
         <div class="admin-form-group">
           <label for="blog-title">Tiêu đề bài viết</label>
           <input type="text" name="title" id="blog-title" class="admin-input" maxlength="200" required />
+        </div>
+        <div class="admin-form-group">
+          <label for="blog-slug">Đường dẫn bài viết</label>
+          <input type="text" name="slug" id="blog-slug" class="admin-input" maxlength="200" placeholder="sua-hat-nha-lam" autocomplete="off" spellcheck="false" aria-describedby="blog-slug-preview blog-slug-hint" />
+          <output id="blog-slug-preview" class="blog-slug-preview" for="blog-title blog-slug"></output>
+          <small id="blog-slug-hint" class="blog-slug-preview">Nhập phần sau /blog/. Để trống khi tạo bài mới để dùng tiêu đề.</small>
         </div>
         <div class="admin-form-group">
           <label for="blog-category">Danh mục</label>

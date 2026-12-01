@@ -14,6 +14,7 @@ import { onRequestGet as dashboardGet, onRequestPost as dashboardPost } from '..
 import { onRequestGet as blogsGet, onRequestPost as blogsPost } from '../functions/api/blogs.js';
 import { generateSitemapXml, generateRobotsTxt } from '../functions/api/sitemap.js';
 import { serveDetail } from './detail-pages.js';
+import { ensureBlogSlugTable, storeExistingBlogSlugs } from '../functions/detail-slugs.js';
 import { ensureOrderFeedback } from '../functions/order-feedback.js';
 import { DANA_ADMIN_EMAIL, DANA_ADMIN_ID } from '../functions/admin-access.js';
 
@@ -49,6 +50,8 @@ async function runMigrations(env) {
       created_at TEXT DEFAULT (datetime('now'))
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_blogs_category ON blogs(category)`).run();
+    await ensureBlogSlugTable(env.DB);
+    await storeExistingBlogSlugs(env.DB);
 
     try {
       await env.DB.prepare(`ALTER TABLE blogs ADD COLUMN views INTEGER DEFAULT 0`).run();

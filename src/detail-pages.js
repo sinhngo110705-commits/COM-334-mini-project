@@ -97,7 +97,8 @@ export async function serveDetail(request, env, section, idOrSlug) {
   const { origin } = url;
   const isBlog = section === 'blog';
   const entries = idOrSlug ? await getDetailIndex(env.DB, section) : [];
-  const entry = entries.find(({ id, slug, is_active }) => is_active === 1 && (id === idOrSlug || slug === idOrSlug));
+  const entry = entries.find(({ id, slug, aliases, is_active }) => is_active === 1 &&
+    (id === idOrSlug || slug === idOrSlug || aliases.includes(idOrSlug)));
   const record = !entry ? null : isBlog
     ? await getPublicBlog(env.DB, entry.id)
     : await env.DB.prepare('SELECT * FROM products WHERE id = ? AND is_active = 1').bind(entry.id).first();
@@ -106,7 +107,7 @@ export async function serveDetail(request, env, section, idOrSlug) {
     url.pathname = canonicalPath;
     url.searchParams.delete('id');
     url.searchParams.delete('slug');
-    return Response.redirect(url.href, 301);
+    return new Response(null, { status: 301, headers: { Location: url.href, 'Cache-Control': 'no-cache' } });
   }
   const asset = await env.ASSETS.fetch(new URL('/detail', origin));
   if (!asset.ok) throw new Error('Missing detail page template');

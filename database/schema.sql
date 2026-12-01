@@ -99,6 +99,14 @@ CREATE TABLE IF NOT EXISTS blogs (
 );
 CREATE INDEX IF NOT EXISTS idx_blogs_category ON blogs(category);
 
+CREATE TABLE IF NOT EXISTS blog_slugs (
+  slug TEXT PRIMARY KEY NOT NULL,
+  blog_id TEXT NOT NULL REFERENCES blogs(id) ON DELETE CASCADE,
+  is_current INTEGER NOT NULL CHECK (is_current IN (0, 1))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_blog_slugs_current ON blog_slugs(blog_id) WHERE is_current = 1;
+CREATE INDEX IF NOT EXISTS idx_blog_slugs_blog ON blog_slugs(blog_id);
+
 -- Bảng bình luận bài viết blog
 CREATE TABLE IF NOT EXISTS blog_comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

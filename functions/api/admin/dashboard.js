@@ -1,7 +1,8 @@
 import { normalizeBlog } from '../../blog-record.js';
 import { safeUrl } from '../../../assets/js/site-content.js';
 import { canBeAdmin, isDanaAdminAccount, isSeedPasswordHash } from '../../admin-access.js';
-import { getDetailSlugs } from '../../detail-slugs.js';
+import { availableSlug, getDetailIndex, getDetailSlugs } from '../../detail-slugs.js';
+import { normalizeBlogSlug } from '../../../assets/js/slugs.js';
 
 const DEMO_ORDER_ID = 'ORD_usr_[0-9][0-9]_[0-9]*';
 const CUSTOMER_ORDER_MATCH = `(
@@ -305,28 +306,58 @@ export async function onRequestPost(context) {
         return json({ ok: false, message: 'Liên kết ảnh bìa không hợp lệ.' }, 400);
       }
 
-      let blogId = id;
-      if (id) {
-        const result = await env.DB.prepare(
-          `UPDATE blogs SET title=?, category=?, content=?, image_url=?, is_active=? WHERE id=?`
-        ).bind(title, category || 'Dinh Dưỡng', content, image_url || null, is_active ?? 1, id).run();
-        if (!result.meta.changes) return json({ ok: false, message: 'Không tìm thấy bài viết để cập nhật.' }, 404);
-      } else {
-        blogId = 'blg_' + crypto.randomUUID();
-        await env.DB.prepare(
-          `INSERT INTO blogs (id, title, category, content, image_url, is_active, views) VALUES (?,?,?,?,?,?,0)`
-        ).bind(blogId, title, category || 'Dinh Dưỡng', content, image_url || null, is_active ?? 1).run();
+      const customSlug = normalizeBlogSlug(blog.slug);
+      if (blog.slug != null && (typeof blog.slug !== 'string' || (blog.slug.trim() && !customSlug))) {
+        return json({ ok: false, message: 'Đường dẫn chưa hợp lệ. Nhập phần sau /blog/, ví dụ sua-hat-nha-lam.' }, 400);
       }
-      return json({ ok: true, blogId, message: 'Lưu bài viết thành công.' });
+
+      const db = env.DB;
+      const entries = await getDetailIndex(db, 'blog');
+      const existing = id ? entries.find(entry => entry.id === id) : null;
+      if (id && !existing) return json({ ok: false, message: 'Không tìm thấy bài viết để cập nhật.' }, 404);
+
+      const blogId = id || 'blg_' + crypto.randomUUID();
+      const otherPaths = new Set(entries.filter(entry => entry.id !== blogId)
+        .flatMap(entry => [entry.id, entry.slug, ...entry.aliases]));
+      const slug = customSlug || existing?.slug || availableSlug(title, blogId, otherPaths);
+      const duplicate = () => json({ ok: false, message: 'Đường dẫn này đã thuộc về một bài viết khác. Hãy chọn đường dẫn khác.' }, 409);
+      if (otherPaths.has(slug)) return duplicate();
+
+      const fields = [title, category || 'Dinh Dưỡng', content, image_url || null, is_active ?? 1];
+      const statements = [existing
+        ? db.prepare('UPDATE blogs SET title=?, category=?, content=?, image_url=?, is_active=? WHERE id=?').bind(...fields, blogId)
+        : db.prepare('INSERT INTO blogs (title, category, content, image_url, is_active, id, views) VALUES (?,?,?,?,?,?,0)').bind(...fields, blogId)];
+
+      if (existing) {
+        statements.push(db.prepare('UPDATE blog_slugs SET is_current = 0 WHERE blog_id = ? AND is_current = 1 AND slug <> ?').bind(blogId, slug));
+        if (!existing.storedSlug && existing.slug !== slug) {
+          statements.push(db.prepare(`INSERT INTO blog_slugs (slug, blog_id, is_current)
+            SELECT ?, id, 0 FROM blogs WHERE id = ? ON CONFLICT DO NOTHING`).bind(existing.slug, blogId));
+        }
+      }
+      const alreadyOwned = existing?.storedSlug === slug || existing?.aliases.includes(slug);
+      statements.push(alreadyOwned
+        ? db.prepare('UPDATE blog_slugs SET is_current = 1 WHERE slug = ? AND blog_id = ?').bind(slug, blogId)
+        : db.prepare('INSERT INTO blog_slugs (slug, blog_id, is_current) SELECT ?, id, 1 FROM blogs WHERE id = ?').bind(slug, blogId));
+
+      try {
+        const [saved] = await db.batch(statements);
+        if (!saved.meta.changes) return json({ ok: false, message: 'Không tìm thấy bài viết để cập nhật.' }, 404);
+      } catch (error) {
+        if (String(error).includes('UNIQUE constraint failed: blog_slugs.slug')) return duplicate();
+        throw error;
+      }
+      return json({ ok: true, blogId, slug, message: 'Lưu bài viết thành công.' });
     }
 
     // Delete Blog
     if (action === 'deleteBlog') {
       const { blogId } = body;
       if (!blogId) return json({ ok: false, message: 'Thiếu blogId.' }, 400);
-      // Also delete comments
-      await env.DB.prepare('DELETE FROM blog_comments WHERE blog_id = ?').bind(blogId).run();
-      await env.DB.prepare('DELETE FROM blogs WHERE id = ?').bind(blogId).run();
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM blog_comments WHERE blog_id = ?').bind(blogId),
+        env.DB.prepare('DELETE FROM blogs WHERE id = ?').bind(blogId)
+      ]);
       return json({ ok: true, message: 'Đã xóa bài viết và toàn bộ bình luận liên quan.' });
     }
 
