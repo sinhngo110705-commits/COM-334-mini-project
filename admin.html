@@ -182,6 +182,11 @@
     #blog-content a { color: #245a39; }
     #blog-content :is(th, td) { border-color: #cbd5e1; }
     .blog-slug-preview { display: block; margin-top: 5px; color: #cbd5e1; overflow-wrap: anywhere; }
+    #blog-category legend { color: #cbd5e1; font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+    .blog-category-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .blog-category-options label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 14px; border: 1px solid #485769; border-radius: 8px; cursor: pointer; }
+    .blog-category-options label:has(:checked) { color: #dceee1; background: #283e32; border-color: #83a88d; }
+    .blog-category-options input { accent-color: #83a88d; }
     .blog-seo { padding: 12px 14px; border: 1px solid #485769; border-radius: 10px; background: #171c29; }
     .blog-seo label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
     .blog-seo small { color: #cbd5e1; }
@@ -570,13 +575,13 @@
           <output id="blog-slug-preview" class="blog-slug-preview" for="blog-title blog-slug"></output>
           <small id="blog-slug-hint" class="blog-slug-preview">Nhập phần sau /blog/. Để trống khi tạo bài mới để dùng tiêu đề.</small>
         </div>
-        <div class="admin-form-group">
-          <label for="blog-category">Danh mục</label>
-          <select id="blog-category" name="category" class="admin-input">
-            <option value="Dinh dưỡng">Dinh dưỡng</option>
-            <option value="Sản phẩm">Sản phẩm</option>
-          </select>
-        </div>
+        <fieldset id="blog-category" class="admin-form-group">
+          <legend>Danh mục bài viết</legend>
+          <div class="blog-category-options">
+            <label><input type="radio" name="category" value="Dinh dưỡng" checked /> Dinh dưỡng</label>
+            <label><input type="radio" name="category" value="Sản phẩm" /> Sản phẩm</label>
+          </div>
+        </fieldset>
         <div class="admin-form-group blog-seo">
           <label for="blog-meta-description">Meta Description (mô tả SEO) <small id="blog-meta-description-count" aria-hidden="true"></small></label>
           <textarea id="blog-meta-description" name="metaDescription" class="admin-input" maxlength="160" rows="2" aria-describedby="blog-meta-description-hint"></textarea>
