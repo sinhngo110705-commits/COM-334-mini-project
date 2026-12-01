@@ -4,12 +4,12 @@
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Giỏ Hàng – Sữa Hạt Dana | hnguyenworks.id.vn</title>
   <meta name="description" content="Xem và quản lý các sản phẩm sữa hạt Dana đã chọn trong giỏ hàng của bạn." />
-  <link rel="canonical" href="https://hnguyenworks.id.vn/cart.html" />
+  <link rel="canonical" href="https://hnguyenworks.id.vn/cart" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Giỏ Hàng – Sữa Hạt Dana" />
   <meta property="og:description" content="Xem và quản lý các sản phẩm sữa hạt Dana đã chọn trong giỏ hàng của bạn." />
-  <meta property="og:url" content="https://hnguyenworks.id.vn/cart.html" />
+  <meta property="og:url" content="https://hnguyenworks.id.vn/cart" />
   <meta property="og:image" content="https://hnguyenworks.id.vn/assets/images/logo.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Giỏ Hàng – Sữa Hạt Dana" />
@@ -23,7 +23,7 @@
 </head>
 <body>
 <div id="cursor"></div><div id="cursor-trail"></div>
-<header class="navbar scrolled"><div class="nav-inner"><a href="index.html" class="nav-logo"><img src="assets/images/logo.jpeg" alt="Dana Logo" class="logo-icon" style="width:42px;height:42px;border-radius:12px;object-fit:cover" /><span>Dana</span></a><nav class="nav-links"><a href="index.html">Trang chủ</a><a href="products.html">Sản phẩm</a><a href="blog.html">Blog</a><a href="about.html">Giới thiệu</a></nav><div class="nav-actions"><a href="cart.html" class="nav-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="cart-badge">0</span></a><a href="account.html" class="nav-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a></div></div></header>
+<header class="navbar scrolled"><div class="nav-inner"><a href="/" class="nav-logo"><img src="assets/images/logo.jpeg" alt="Dana Logo" class="logo-icon" style="width:42px;height:42px;border-radius:12px;object-fit:cover" /><span>Dana</span></a><nav class="nav-links"><a href="/">Trang chủ</a><a href="/products">Sản phẩm</a><a href="/blog">Blog</a><a href="/about">Giới thiệu</a></nav><div class="nav-actions"><a href="/cart" class="nav-icon-btn" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="cart-badge">0</span></a><a href="/account" class="nav-icon-btn" aria-label="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a></div></div></header>
 
 <section class="cart-page" style="min-height:80vh;padding-bottom:80px">
   <div class="container" style="padding-top:40px">
@@ -42,7 +42,7 @@
       <div style="font-size:5rem;margin-bottom:20px">🛒</div>
       <h3>Giỏ hàng đang trống</h3>
       <p style="margin:12px 0 28px">Hãy thêm một vài sản phẩm Dana nhé!</p>
-      <a href="products.html" class="btn btn-primary">Khám phá sản phẩm</a>
+      <a href="/products" class="btn btn-primary">Khám phá sản phẩm</a>
     </div>
 
     <!-- Cart Layout -->
@@ -50,7 +50,7 @@
       <div>
         <div id="cart-list"></div>
         <div style="display:flex;justify-content:space-between;margin-top:20px">
-          <a href="products.html" class="btn btn-secondary">← Tiếp tục mua sắm</a>
+          <a href="/products" class="btn btn-secondary">← Tiếp tục mua sắm</a>
           <button onclick="Cart.clearCart();renderCartPage();window.showToast('Đã xóa toàn bộ giỏ hàng','🗑️')" class="btn" style="background:var(--cream);color:var(--gray);border:2px solid var(--gray-light)">Xóa tất cả</button>
         </div>
       </div>

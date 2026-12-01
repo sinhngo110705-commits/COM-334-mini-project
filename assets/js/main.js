@@ -86,15 +86,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileMenu = document.querySelector('.mobile-menu');
   const mobileOverlay = document.querySelector('.mobile-menu-overlay');
   if (hamburger && mobileMenu) {
+    function setMenuOpen(open) {
+      hamburger.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', String(open));
+      mobileMenu.classList.toggle('open', open);
+      mobileOverlay?.classList.toggle('show', open);
+    }
     hamburger.addEventListener('click', () => {
-      hamburger.classList.toggle('open');
-      mobileMenu.classList.toggle('open');
-      mobileOverlay?.classList.toggle('show');
+      setMenuOpen(!mobileMenu.classList.contains('open'));
     });
-    mobileOverlay?.addEventListener('click', () => {
-      hamburger.classList.remove('open');
-      mobileMenu.classList.remove('open');
-      mobileOverlay.classList.remove('show');
+    mobileOverlay?.addEventListener('click', () => setMenuOpen(false));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && mobileMenu.classList.contains('open')) {
+        setMenuOpen(false);
+        hamburger.focus();
+      }
     });
   }
 

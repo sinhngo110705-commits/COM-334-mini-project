@@ -13,7 +13,7 @@ if (legacyId) {
   try {
     location.replace(detailPath('products', decodeURIComponent(legacyId)));
   } catch {
-    location.replace('/products.html');
+    location.replace('/products');
   }
 } else if (grid) {
   loadProducts();
@@ -21,8 +21,10 @@ if (legacyId) {
 
 function card(product) {
   const name = escapeHtml(product.name);
-  const url = detailPath('products', product.id);
-  const tags = (product.tags || []).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+  const url = detailPath('products', product.slug || product.id);
+  const tags = (Array.isArray(product.tags) ? product.tags : []).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+  const discounted = Number(product.original_price) > Number(product.price);
+  const heading = featured ? 'h3' : 'h2';
   return `
     <article class="product-card tilt-card" style="animation:scaleIn .4s ease forwards">
       <a href="${url}" class="product-card-img" aria-label="${name}">
@@ -31,11 +33,11 @@ function card(product) {
       </a>
       <div class="product-card-body">
         ${tags ? `<div class="product-card-tags">${tags}</div>` : ''}
-        <h4><a href="${url}" class="product-card-title">${name}</a></h4>
+        <${heading}><a href="${url}" class="product-card-title">${name}</a></${heading}>
         <p>${escapeHtml(product.description)}</p>
         <div class="product-card-footer">
           <div><span class="price">${formatPrice(product.price)}</span>
-            ${product.original_price ? `<span class="price-old">${formatPrice(product.original_price)}</span>` : ''}
+            ${discounted ? `<span class="price-old">${formatPrice(product.original_price)}</span>` : ''}
           </div>
           <button type="button" class="add-btn" data-product-id="${escapeHtml(product.id)}" aria-label="Thêm ${name} vào giỏ hàng">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

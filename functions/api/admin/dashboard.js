@@ -1,6 +1,7 @@
 import { normalizeBlog } from '../../blog-record.js';
 import { safeUrl } from '../../../assets/js/site-content.js';
 import { canBeAdmin, isDanaAdminAccount, isSeedPasswordHash } from '../../admin-access.js';
+import { getDetailSlugs } from '../../detail-slugs.js';
 
 const DEMO_ORDER_ID = 'ORD_usr_[0-9][0-9]_[0-9]*';
 const CUSTOMER_ORDER_MATCH = `(
@@ -188,7 +189,8 @@ export async function onRequestGet(context) {
         FROM blogs b
         ORDER BY b.created_at DESC
       `).all();
-      return json({ ok: true, blogs: results.map(normalizeBlog) });
+      const slugs = await getDetailSlugs(env.DB, 'blog');
+      return json({ ok: true, blogs: results.map(blog => ({ ...normalizeBlog(blog), slug: slugs.get(blog.id) })) });
     }
 
     // ===== BLOG COMMENTS FOR MODERATION =====

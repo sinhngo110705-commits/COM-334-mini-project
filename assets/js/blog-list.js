@@ -11,7 +11,7 @@ if (legacyId) {
   try {
     location.replace(detailPath('blog', decodeURIComponent(legacyId)));
   } catch {
-    location.replace('/blog.html');
+    location.replace('/blog');
   }
 } else if (grid) {
   loadBlogs();
@@ -21,15 +21,16 @@ function blogCard(blog, featured = false) {
   const title = escapeHtml(blog.title);
   const category = (blog.category || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '-');
   const date = (blog.created_at || '').split(/\D/).slice(0, 3).reverse().join('/');
+  const heading = listing ? 'h2' : 'h3';
   return `
-    <a href="${detailPath('blog', blog.id)}" class="blog-card${featured ? ' blog-featured' : ''}" data-category="${escapeHtml(category)}">
+    <a href="${detailPath('blog', blog.slug || blog.id)}" class="blog-card${featured ? ' blog-featured' : ''}" data-category="${escapeHtml(category)}">
       <div class="blog-card-img">
         <img src="${escapeHtml(imageUrl(blog.image_url))}" alt="${title}" loading="lazy" />
         <span class="blog-card-cat">${escapeHtml(blog.category || 'Blog')}</span>
       </div>
       <div class="blog-card-body">
         <p class="blog-meta">${escapeHtml(date)} · ${blog.views || 0} lượt xem · ${blog.comment_count || 0} bình luận</p>
-        <h4>${title}</h4>
+        <${heading}>${title}</${heading}>
         <p>${escapeHtml(blogExcerpt(blog.content, featured ? 160 : 100))}</p>
         <span class="read-more">Đọc bài viết →</span>
       </div>

@@ -8,43 +8,43 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/products.html</loc>
+    <loc>https://hnguyenworks.id.vn/products</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/blog.html</loc>
+    <loc>https://hnguyenworks.id.vn/blog</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/about.html</loc>
+    <loc>https://hnguyenworks.id.vn/about</loc>
     <lastmod>2026-04-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/contact.html</loc>
+    <loc>https://hnguyenworks.id.vn/contact</loc>
     <lastmod>2026-04-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/cart.html</loc>
+    <loc>https://hnguyenworks.id.vn/cart</loc>
     <lastmod>2026-04-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/privacy.html</loc>
+    <loc>https://hnguyenworks.id.vn/privacy</loc>
     <lastmod>2026-04-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/terms.html</loc>
+    <loc>https://hnguyenworks.id.vn/terms</loc>
     <lastmod>2026-04-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
@@ -52,37 +52,37 @@
 
   <!-- Dynamic Products (Static Fallback) -->
   <url>
-    <loc>https://hnguyenworks.id.vn/products/sp001</loc>
+    <loc>https://hnguyenworks.id.vn/products/sua-hanh-nhan-nguyen-chat</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/products/sp002</loc>
+    <loc>https://hnguyenworks.id.vn/products/sua-hat-dieu-rang-muoi</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/products/sp003</loc>
+    <loc>https://hnguyenworks.id.vn/products/sua-oc-cho-mat-ong</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/products/sp004</loc>
+    <loc>https://hnguyenworks.id.vn/products/sua-hat-sen-tuoi</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/products/sp005</loc>
+    <loc>https://hnguyenworks.id.vn/products/sua-yen-mach-vani</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/products/sp_combo01</loc>
+    <loc>https://hnguyenworks.id.vn/products/combo-thu-nghiem-5-chai</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -90,37 +90,37 @@
 
   <!-- Dynamic Blogs (Static Fallback) -->
   <url>
-    <loc>https://hnguyenworks.id.vn/blog/blg_cong_thuc_1</loc>
+    <loc>https://hnguyenworks.id.vn/blog/cong-thuc-lam-sua-hat-dieu-tai-nha-chi-trong-15-phut-ngon-hon-mua-ngoai</loc>
     <lastmod>2026-10-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/blog/blg_fitness_1</loc>
+    <loc>https://hnguyenworks.id.vn/blog/sua-hat-va-the-hinh-bi-kip-phuc-hoi-sau-tap-luyen-cua-cac-van-dong-vien</loc>
     <lastmod>2026-10-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/blog/blg_dinh_duong_1</loc>
+    <loc>https://hnguyenworks.id.vn/blog/sua-hat-vang-trang-cua-the-ky-xxi-trong-dinh-duong-hien-dai</loc>
     <lastmod>2026-10-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/blog/blg_gia_dinh_1</loc>
+    <loc>https://hnguyenworks.id.vn/blog/sua-hat-cho-ca-gia-dinh-tu-em-be-den-ong-ba-ai-cung-uong-duoc</loc>
     <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/blog/blg_dinh_duong_2</loc>
+    <loc>https://hnguyenworks.id.vn/blog/hanh-nhan-vs-hat-dieu-chon-loai-sua-hat-nao-phu-hop-nhat-voi-ban</loc>
     <lastmod>2026-10-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hnguyenworks.id.vn/blog/blg_cong_thuc_2</loc>
+    <loc>https://hnguyenworks.id.vn/blog/smoothie-bowl-sua-hat-5-mau-bua-sang-vua-dep-vua-dinh-duong-trong-10-phut</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

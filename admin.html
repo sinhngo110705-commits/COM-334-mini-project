@@ -174,7 +174,9 @@
     #blog-toolbar button:hover, #blog-toolbar button[aria-pressed="true"] { background: #d9eadb; border-color: #7ca287; }
     #blog-toolbar :is(button, select):focus-visible { outline: 2px solid #38704b; outline-offset: 1px; }
     #blog-toolbar button:is([data-command="bold"], [data-command="italic"], [data-command="underline"]) { min-width: 34px; font-size: 1rem; }
-    #blog-content { min-height: 280px; color: #1e293b; background: #fff; line-height: 1.8; font-size: 1.06rem; border-radius: 0 0 12px 12px; border-top: 0; cursor: text !important; }
+    #blog-toolbar .blog-color-control { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #c6d4c9; border-radius: 6px; background: #fff; color: inherit; margin: 0; padding: 2px 5px; font-size: .82rem; font-weight: 400; }
+    #blog-font-color { width: 28px; height: 26px; padding: 1px 2px; border: 0; background: transparent; }
+    #blog-content { min-height: 280px; color: #1e293b; background: #fff; line-height: 1.8; font-size: 1.06rem; border-radius: 0 0 12px 12px; border-top: 0; cursor: text !important; text-align: justify; }
     #blog-content:empty::before { content: attr(data-placeholder); color: #64748b; pointer-events: none; }
     #blog-content :is(h1, h2, h3, h4, h5, h6) { color: #1e293b; }
     #blog-content a { color: #245a39; }
@@ -210,7 +212,7 @@
       <button type="submit" class="admin-btn">Đăng nhập</button>
     </form>
     <p style="text-align:center;margin-top:24px;font-size:0.8rem;color:#475569">
-      <a href="index.html" style="color:#6B8F71">← Quay về trang chủ</a>
+      <a href="/" style="color:#6B8F71">← Quay về trang chủ</a>
     </p>
   </div>
 </div>
@@ -591,11 +593,13 @@
                 <button type="button" data-command="bold" aria-label="In đậm" title="In đậm (Ctrl+B)" aria-pressed="false"><strong>B</strong></button>
                 <button type="button" data-command="italic" aria-label="In nghiêng" title="In nghiêng (Ctrl+I)" aria-pressed="false"><em>I</em></button>
                 <button type="button" data-command="underline" aria-label="Gạch chân" title="Gạch chân (Ctrl+U)" aria-pressed="false"><u>U</u></button>
+                <label class="blog-color-control">Màu chữ <input type="color" id="blog-font-color" data-command="foreColor" value="#1e293b" aria-label="Màu chữ" /></label>
               </div>
               <div class="blog-format-group" role="group" aria-label="Căn lề">
                 <button type="button" data-command="justifyLeft" aria-label="Căn trái" aria-pressed="false">Trái</button>
                 <button type="button" data-command="justifyCenter" aria-label="Căn giữa" aria-pressed="false">Giữa</button>
                 <button type="button" data-command="justifyRight" aria-label="Căn phải" aria-pressed="false">Phải</button>
+                <button type="button" data-command="justifyFull" aria-label="Căn đều hai bên" aria-pressed="false">Căn đều</button>
               </div>
               <div class="blog-format-group" role="group" aria-label="Chèn nội dung">
                 <button type="button" data-command="insertUnorderedList" aria-pressed="false">Danh sách</button>
@@ -1305,7 +1309,7 @@ function renderBlogs(blogs) {
       <td>${b.is_active ? '<span style="color:#6B8F71;font-weight:600">✓ Active</span>' : '<span style="color:#f87171;font-weight:600">✗ Ẩn</span>'}</td>
       <td style="font-size:0.8rem">${formatDate(b.created_at)}</td>
       <td style="display:flex;gap:6px;flex-wrap:wrap">
-        ${b.is_active ? `<a href="/blog/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" style="color:#a7c4ab;font-size:0.75rem">Xem bài</a>` : ''}
+        ${b.is_active ? `<a href="/blog/${encodeURIComponent(b.slug || b.id)}" target="_blank" rel="noopener" style="color:#a7c4ab;font-size:0.75rem">Xem bài</a>` : ''}
         <button onclick="editBlog('${escapeHtml(b.id)}')" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:none;padding:5px 12px;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer">Sửa</button>
         <button onclick="deleteBlog('${escapeHtml(b.id)}')" style="background:rgba(248,113,113,0.15);color:#f87171;border:none;padding:5px 12px;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer">Xóa</button>
       </td>

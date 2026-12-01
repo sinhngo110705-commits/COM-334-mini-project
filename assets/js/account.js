@@ -72,7 +72,7 @@ const Auth = (() => {
       }).catch(() => {});
     }
     clearSession();
-    window.location.href = 'account.html';
+    window.location.href = '/account';
   }
 
   async function verifySession() {
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ========== REDIRECT IF NOT LOGGED IN (for protected pages) ==========
   const isProtectedPage = document.body.classList.contains('protected-page');
   if (isProtectedPage && !Auth.isLoggedIn()) {
-    window.location.href = 'account.html?redirect=' + encodeURIComponent(window.location.pathname);
+    window.location.href = '/account?redirect=' + encodeURIComponent(window.location.pathname);
   }
 
   // ========== LOAD ORDERS ==========

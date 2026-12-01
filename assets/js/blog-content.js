@@ -21,6 +21,15 @@ export function blogFontName(value = '') {
   return BLOG_FONTS.find(font => font.toLowerCase() === family) || '';
 }
 
+export function blogTextColor(value = '') {
+  if (/^#[\da-f]{6}$/i.test(value)) return value.toLowerCase();
+  if (/^#[\da-f]{3}$/i.test(value)) return '#' + [...value.slice(1)].map(hex => hex.repeat(2)).join('').toLowerCase();
+  const rgb = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i.exec(value);
+  if (!rgb) return '';
+  const channels = rgb.slice(1).map(Number);
+  return channels.every(channel => channel <= 255) ? '#' + channels.map(channel => channel.toString(16).padStart(2, '0')).join('') : '';
+}
+
 function blogFontSize(node) {
   const size = /^(\d+(?:\.\d+)?)(px|pt|rem|em)$/.exec(node.style.fontSize);
   if (size) {
@@ -40,9 +49,11 @@ function copyTypography(source, target) {
     (source.localName === 'center' ? 'center' : '');
   const weight = source.style.fontWeight;
   const fontStyle = source.style.fontStyle;
+  const color = blogTextColor(source.style.color || source.getAttribute('color') || '');
   const decoration = source.style.textDecorationLine.split(' ').filter(line => line === 'underline' || line === 'line-through');
   if (font) target.style.fontFamily = FONT_STACKS.get(font);
   if (size) target.style.fontSize = size;
+  if (color) target.style.color = color;
   if (ALIGNABLE.has(source.localName) && TEXT_ALIGNMENTS.has(align)) target.style.textAlign = align;
   if (/^(normal|bold|[1-9]00)$/.test(weight)) target.style.fontWeight = weight;
   if (fontStyle === 'normal' || fontStyle === 'italic' || fontStyle === 'oblique') target.style.fontStyle = fontStyle;
@@ -68,13 +79,11 @@ export function renderBlogContent(content, { cover, imageBase = location.origin,
   const template = document.createElement('template');
   template.innerHTML = content;
   const coverUrl = safeUrl(cover, imageBase);
-  let hasContent = false;
 
   function appendNodes(source, target) {
     for (const node of source.childNodes) {
       if (node.nodeType === Node.TEXT_NODE) {
         target.append(node.textContent);
-        if (node.textContent.trim()) hasContent = true;
         continue;
       }
       if (node.nodeType !== Node.ELEMENT_NODE || node.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue;
@@ -90,12 +99,11 @@ export function renderBlogContent(content, { cover, imageBase = location.origin,
       }
       if (tag === 'img') {
         const src = safeUrl(node.getAttribute('src'), imageBase);
-        if (!src || (!hasContent && src === coverUrl)) continue;
+        if (!src || src === coverUrl) continue;
         const url = new URL(src);
         element.src = url.origin === imageBase ? `${url.pathname}${url.search}` : src;
         element.alt = node.getAttribute('alt') || '';
         element.loading = 'lazy';
-        hasContent = true;
       }
       if (tag === 'a') {
         const href = safeUrl(node.getAttribute('href'), imageBase);

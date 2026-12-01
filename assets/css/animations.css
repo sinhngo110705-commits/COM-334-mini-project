@@ -259,16 +259,17 @@
 /* =================== MOBILE MENU ANIMATION =================== */
 .mobile-menu {
   position: fixed;
+  visibility: hidden;
   top: 0; right: -100%;
   width: min(340px, 85vw);
   height: 100vh;
   background: var(--cream);
   z-index: 900;
   padding: 100px 32px 40px;
-  transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0.4s;
   box-shadow: -8px 0 40px rgba(0,0,0,0.12);
 }
-.mobile-menu.open { right: 0; }
+.mobile-menu.open { right: 0; visibility: visible; }
 .mobile-menu-overlay {
   position: fixed;
   inset: 0;

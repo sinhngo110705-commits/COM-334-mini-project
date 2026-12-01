@@ -1,28 +1,10 @@
 import { detailPath } from '../../assets/js/site-content.js';
+import { getDetailIndex } from '../detail-slugs.js';
 
 /* ===================================================
    API: /sitemap.xml & /api/sitemap
    Dynamic XML Sitemap Generator for SEO
    =================================================== */
-
-// Baseline fallbacks in case D1 is empty or offline
-const FALLBACK_PRODUCTS = [
-  { id: 'sp001', created_at: '2026-11-02' },
-  { id: 'sp002', created_at: '2026-11-02' },
-  { id: 'sp003', created_at: '2026-11-02' },
-  { id: 'sp004', created_at: '2026-11-02' },
-  { id: 'sp005', created_at: '2026-11-02' },
-  { id: 'sp_combo01', created_at: '2026-11-02' }
-];
-
-const FALLBACK_BLOGS = [
-  { id: 'blg_cong_thuc_1', created_at: '2026-10-28' },
-  { id: 'blg_fitness_1', created_at: '2026-10-26' },
-  { id: 'blg_dinh_duong_1', created_at: '2026-10-24' },
-  { id: 'blg_gia_dinh_1', created_at: '2026-10-23' },
-  { id: 'blg_dinh_duong_2', created_at: '2026-10-20' },
-  { id: 'blg_cong_thuc_2', created_at: '2026-10-05' }
-];
 
 export function escapeXml(unsafe) {
   if (!unsafe) return '';
@@ -98,37 +80,24 @@ export async function generateSitemapXml(context) {
   // Static landing pages configuration
   const staticPages = [
     { path: '/', priority: '1.0', changefreq: 'daily', lastmod: today },
-    { path: '/products.html', priority: '0.9', changefreq: 'daily', lastmod: today },
-    { path: '/blog.html', priority: '0.9', changefreq: 'daily', lastmod: today },
-    { path: '/about.html', priority: '0.8', changefreq: 'monthly', lastmod: '2026-04-17' },
-    { path: '/contact.html', priority: '0.7', changefreq: 'monthly', lastmod: '2026-04-17' },
-    { path: '/cart.html', priority: '0.5', changefreq: 'monthly', lastmod: '2026-04-17' },
-    { path: '/privacy.html', priority: '0.3', changefreq: 'yearly', lastmod: '2026-04-17' },
-    { path: '/terms.html', priority: '0.3', changefreq: 'yearly', lastmod: '2026-04-17' }
+    { path: '/products', priority: '0.9', changefreq: 'daily', lastmod: today },
+    { path: '/blog', priority: '0.9', changefreq: 'daily', lastmod: today },
+    { path: '/about', priority: '0.8', changefreq: 'monthly', lastmod: '2026-04-17' },
+    { path: '/contact', priority: '0.7', changefreq: 'monthly', lastmod: '2026-04-17' },
+    { path: '/cart', priority: '0.5', changefreq: 'monthly', lastmod: '2026-04-17' },
+    { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: '2026-04-17' },
+    { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: '2026-04-17' }
   ];
 
-  let products = FALLBACK_PRODUCTS;
-  let blogs = FALLBACK_BLOGS;
-
-  if (env && env.DB) {
+  const sections = ['products', 'blog'];
+  const detailEntries = await Promise.all(sections.map(async section => {
     try {
-      const pRes = await env.DB.prepare(
-        'SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC'
-      ).all();
-      products = pRes.results;
-    } catch (e) {
-      console.error('Error fetching products for sitemap:', e);
+      return (await getDetailIndex(env.DB, section)).filter(entry => entry.is_active === 1);
+    } catch (error) {
+      console.error('Could not list sitemap entries:', section, error);
+      return [];
     }
-
-    try {
-      const bRes = await env.DB.prepare(
-        'SELECT * FROM blogs WHERE is_active = 1 ORDER BY created_at DESC'
-      ).all();
-      blogs = bRes.results;
-    } catch (e) {
-      console.error('Error fetching blogs for sitemap:', e);
-    }
-  }
+  }));
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
@@ -144,27 +113,17 @@ export async function generateSitemapXml(context) {
     xml += '  </url>\n';
   }
 
-  // Dynamic product pages
-  for (const prod of products) {
-    const loc = baseUrl + detailPath('products', prod.id);
-    xml += '  <url>\n';
-    xml += `    <loc>${escapeXml(loc)}</loc>\n`;
-    xml += `    <lastmod>${formatDate(prod.created_at)}</lastmod>\n`;
-    xml += '    <changefreq>weekly</changefreq>\n';
-    xml += '    <priority>0.8</priority>\n';
-    xml += '  </url>\n';
-  }
-
-  // Dynamic blog articles
-  for (const b of blogs) {
-    const loc = baseUrl + detailPath('blog', b.id);
-    xml += '  <url>\n';
-    xml += `    <loc>${escapeXml(loc)}</loc>\n`;
-    xml += `    <lastmod>${formatDate(b.created_at)}</lastmod>\n`;
-    xml += '    <changefreq>weekly</changefreq>\n';
-    xml += '    <priority>0.8</priority>\n';
-    xml += '  </url>\n';
-  }
+  detailEntries.forEach((entries, index) => {
+    for (const entry of entries) {
+      const loc = baseUrl + detailPath(sections[index], entry.slug);
+      xml += '  <url>\n';
+      xml += `    <loc>${escapeXml(loc)}</loc>\n`;
+      xml += `    <lastmod>${formatDate(entry.created_at)}</lastmod>\n`;
+      xml += '    <changefreq>weekly</changefreq>\n';
+      xml += '    <priority>0.8</priority>\n';
+      xml += '  </url>\n';
+    }
+  });
 
   xml += '</urlset>\n';
 

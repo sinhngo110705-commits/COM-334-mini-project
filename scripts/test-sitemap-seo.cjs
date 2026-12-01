@@ -73,7 +73,7 @@ async function runTests() {
   }
 
   const BASE_HOST = '127.0.0.1';
-  const BASE_PORT = 8080;
+  const BASE_PORT = Number(process.env.DANA_TEST_PORT || 8080);
 
   // ----------------------------------------------------
   // TEST GROUP 1: ROBOTS.TXT DYNAMIC ENDPOINT
@@ -100,7 +100,7 @@ async function runTests() {
   assert(robotsRes.body.includes('Disallow: /api/admin/'), '/robots.txt disallows /api/admin/');
   assert(robotsRes.body.includes('Disallow: /api/admin'), '/robots.txt disallows /api/admin');
   assert(
-    robotsRes.body.includes(`Sitemap: http://127.0.0.1:8080/sitemap.xml`),
+    robotsRes.body.includes(`Sitemap: http://${BASE_HOST}:${BASE_PORT}/sitemap.xml`),
     'Sitemap in /robots.txt adapts to local request origin'
   );
 
@@ -173,9 +173,9 @@ async function runTests() {
   assert(disallowedFound.length === 0, 'Disallowed admin/account pages excluded from sitemap');
 
   // Verify static core pages
-  const staticPaths = ['/', '/products.html', '/blog.html', '/about.html', '/contact.html', '/cart.html', '/privacy.html', '/terms.html'];
+  const staticPaths = ['/', '/products', '/blog', '/about', '/contact', '/cart', '/privacy', '/terms'];
   for (const sp of staticPaths) {
-    const found = parsedUrls.find(u => u.loc === `http://127.0.0.1:8080${sp}`);
+    const found = parsedUrls.find(u => u.loc === `http://${BASE_HOST}:${BASE_PORT}${sp}`);
     assert(!!found, `Static page included: ${sp}`, found ? `lastmod=${found.lastmod}, priority=${found.priority}` : 'Not found');
   }
 
@@ -255,15 +255,17 @@ async function runTests() {
   // ----------------------------------------------------
   console.log('\n--- 5. Testing SEO Redirects ---');
   const redirectScenarios = [
-    { path: '/shop.html', expectedDest: '/products.html' },
-    { path: '/shop', expectedDest: '/products.html' },
-    { path: '/shop/', expectedDest: '/products.html' },
-    { path: '/product-detail.html', expectedDest: '/products.html' },
-    { path: '/product-detail', expectedDest: '/products.html' },
-    { path: '/product-detail/', expectedDest: '/products.html' },
-    { path: '/product-detail.html?id=sp001', expectedDest: '/products/sp001' },
-    { path: '/products.html?id=sp001', expectedDest: '/products/sp001' },
-    { path: '/blog.html?slug=blg_dinh_duong_1', expectedDest: '/blog/blg_dinh_duong_1' }
+    { path: '/shop.html', expectedDest: '/products' },
+    { path: '/shop', expectedDest: '/products' },
+    { path: '/shop/', expectedDest: '/products' },
+    { path: '/product-detail.html', expectedDest: '/products' },
+    { path: '/product-detail', expectedDest: '/products' },
+    { path: '/product-detail/', expectedDest: '/products' },
+    { path: '/product-detail.html?id=sp001', expectedDest: '/products/sua-hanh-nhan-nguyen-chat' },
+    { path: '/products/sp001', expectedDest: '/products/sua-hanh-nhan-nguyen-chat' },
+    { path: '/blog/blg_dinh_duong_1', expectedDest: '/blog/sua-hat-vang-trang-cua-the-ky-xxi-trong-dinh-duong-hien-dai' },
+    { path: '/products.html?id=sp001', expectedDest: '/products/sua-hanh-nhan-nguyen-chat' },
+    { path: '/blog.html?slug=blg_dinh_duong_1', expectedDest: '/blog/sua-hat-vang-trang-cua-the-ky-xxi-trong-dinh-duong-hien-dai' }
   ];
 
   for (const scen of redirectScenarios) {
@@ -275,12 +277,12 @@ async function runTests() {
     });
     assert(res.statusCode === 301, `GET ${scen.path} returns 301 Permanent Redirect`);
     assert(
-      res.headers.location && res.headers.location.includes(scen.expectedDest),
+      res.headers.location && new URL(res.headers.location).pathname === scen.expectedDest,
       `GET ${scen.path} redirects to ${scen.expectedDest}`
     );
   }
 
-  for (const [detail, type] of [['/products/sp001', 'product'], ['/blog/blg_dinh_duong_1', 'article']]) {
+  for (const [detail, type] of [['/products/sua-hanh-nhan-nguyen-chat', 'product'], ['/blog/sua-hat-vang-trang-cua-the-ky-xxi-trong-dinh-duong-hien-dai', 'article']]) {
     const response = await request({ hostname: BASE_HOST, port: BASE_PORT, path: detail, method: 'GET' });
     assert(response.statusCode === 200, `GET ${detail} opens directly`);
     assert(response.body.includes(`property="og:type" content="${type}"`), `GET ${detail} has item-specific metadata`);
@@ -323,12 +325,12 @@ async function runTests() {
   assert(staticRobotsContent.includes('Sitemap: https://hnguyenworks.id.vn/sitemap.xml'), 'Static robots.txt has production sitemap URL');
 
   const staticShopContent = fs.readFileSync(rootShopPath, 'utf8');
-  assert(staticShopContent.includes('canonical" href="https://hnguyenworks.id.vn/products.html"'), 'shop.html has canonical to products.html');
-  assert(staticShopContent.includes('refresh" content="0; url=/products.html"'), 'shop.html has meta refresh redirect');
+  assert(staticShopContent.includes('canonical" href="https://hnguyenworks.id.vn/products"'), 'shop.html has canonical to products.html');
+  assert(staticShopContent.includes('refresh" content="0; url=/products"'), 'shop.html has meta refresh redirect');
 
   const staticProductDetailContent = fs.readFileSync(rootProductDetailPath, 'utf8');
-  assert(staticProductDetailContent.includes('canonical" href="https://hnguyenworks.id.vn/products.html"'), 'product-detail.html has canonical to products.html');
-  assert(staticProductDetailContent.includes('refresh" content="0; url=/products.html"'), 'product-detail.html has meta refresh redirect');
+  assert(staticProductDetailContent.includes('canonical" href="https://hnguyenworks.id.vn/products"'), 'product-detail.html has canonical to products.html');
+  assert(staticProductDetailContent.includes('refresh" content="0; url=/products"'), 'product-detail.html has meta refresh redirect');
 
   // ----------------------------------------------------
   // TEST GROUP 7: CANONICAL, OPEN GRAPH & TWITTER TAGS IN HTML
@@ -336,13 +338,13 @@ async function runTests() {
   console.log('\n--- 7. Testing Canonical & SEO Tags in HTML Files ---');
   const htmlFilesToCheck = [
     { file: 'index.html', canonical: 'https://hnguyenworks.id.vn/' },
-    { file: 'products.html', canonical: 'https://hnguyenworks.id.vn/products.html' },
-    { file: 'blog.html', canonical: 'https://hnguyenworks.id.vn/blog.html' },
-    { file: 'about.html', canonical: 'https://hnguyenworks.id.vn/about.html' },
-    { file: 'contact.html', canonical: 'https://hnguyenworks.id.vn/contact.html' },
-    { file: 'cart.html', canonical: 'https://hnguyenworks.id.vn/cart.html' },
-    { file: 'privacy.html', canonical: 'https://hnguyenworks.id.vn/privacy.html' },
-    { file: 'terms.html', canonical: 'https://hnguyenworks.id.vn/terms.html' }
+    { file: 'products.html', canonical: 'https://hnguyenworks.id.vn/products' },
+    { file: 'blog.html', canonical: 'https://hnguyenworks.id.vn/blog' },
+    { file: 'about.html', canonical: 'https://hnguyenworks.id.vn/about' },
+    { file: 'contact.html', canonical: 'https://hnguyenworks.id.vn/contact' },
+    { file: 'cart.html', canonical: 'https://hnguyenworks.id.vn/cart' },
+    { file: 'privacy.html', canonical: 'https://hnguyenworks.id.vn/privacy' },
+    { file: 'terms.html', canonical: 'https://hnguyenworks.id.vn/terms' }
   ];
 
   for (const item of htmlFilesToCheck) {

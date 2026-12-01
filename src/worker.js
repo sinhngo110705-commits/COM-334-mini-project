@@ -13,7 +13,6 @@ import { onRequestPost as uploadPost } from '../functions/api/upload.js';
 import { onRequestGet as dashboardGet, onRequestPost as dashboardPost } from '../functions/api/admin/dashboard.js';
 import { onRequestGet as blogsGet, onRequestPost as blogsPost } from '../functions/api/blogs.js';
 import { generateSitemapXml, generateRobotsTxt } from '../functions/api/sitemap.js';
-import { detailPath } from '../assets/js/site-content.js';
 import { serveDetail } from './detail-pages.js';
 import { ensureOrderFeedback } from '../functions/order-feedback.js';
 import { DANA_ADMIN_EMAIL, DANA_ADMIN_ID } from '../functions/admin-access.js';
@@ -315,7 +314,15 @@ export default {
         }
         if (id || productAlias) {
           const section = listing?.[1] || 'products';
-          url.pathname = id ? detailPath(section, id) : '/products.html';
+          if (id) {
+            try {
+              return await serveDetail(request, env, section, id);
+            } catch (error) {
+              console.error('Detail redirect:', error);
+              return new Response('Không thể tải trang. Vui lòng thử lại.', { status: 503 });
+            }
+          }
+          url.pathname = '/products';
           url.searchParams.delete('id');
           url.searchParams.delete('slug');
           return Response.redirect(url.href, 301);

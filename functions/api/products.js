@@ -1,3 +1,5 @@
+import { getDetailSlugs } from '../detail-slugs.js';
+
 /* ===================================================
    API: /api/products - Product CRUD
    =================================================== */
@@ -33,8 +35,10 @@ export async function onRequestGet(context) {
     const { results } = await stmt.all();
 
     // Parse tags JSON string for each product
+    const slugs = await getDetailSlugs(env.DB, 'products');
     const products = results.map(p => ({
       ...p,
+      slug: slugs.get(p.id),
       tags: p.tags ? JSON.parse(p.tags) : []
     }));
 

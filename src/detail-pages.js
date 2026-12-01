@@ -1,6 +1,7 @@
 import { getPublicBlog } from '../functions/blog-record.js';
 import { blogExcerpt, detailPath, escapeHtml, imageUrl, safeUrl } from '../assets/js/site-content.js';
 import { PRODUCT_STORIES } from './product-stories.js';
+import { getDetailIndex } from '../functions/detail-slugs.js';
 
 const price = value => `${Number(value).toLocaleString('vi-VN')}đ`;
 
@@ -9,21 +10,22 @@ function shareButton() {
     <span class="share-status" id="share-status" role="status"></span>`;
 }
 
-function renderBlog(blog, origin, image) {
+function renderBlog(blog, origin) {
   const date = (blog.created_at || '').split(/\D/).slice(0, 3).reverse().join('/');
   const payload = JSON.stringify({ id: blog.id, content: blog.content, cover: safeUrl(blog.image_url, origin) })
     .replace(/</g, '\\u003c');
   return `
     <article class="blog-post">
-      <a class="detail-back" href="/blog.html">← Tất cả bài viết</a>
-      <div class="article-meta">
-        <span>${escapeHtml(blog.category || 'Blog')}</span>
-        <span>${escapeHtml(date)}</span>
-        <span id="article-views">${blog.views} lượt xem</span>
-      </div>
-      <h1>${escapeHtml(blog.title)}</h1>
-      <div class="detail-actions">${shareButton()}</div>
-      ${blog.image_url ? `<img class="article-cover" src="${escapeHtml(image)}" alt="${escapeHtml(blog.title)}" data-image-fallback />` : ''}
+      <a class="detail-back" href="/blog">← Tất cả bài viết</a>
+      <header class="article-heading">
+        <div class="article-meta">
+          <span>${escapeHtml(blog.category || 'Blog')}</span>
+          <span>${escapeHtml(date)}</span>
+          <span id="article-views">${blog.views} lượt xem</span>
+        </div>
+        <h1>${escapeHtml(blog.title)}</h1>
+        <div class="detail-actions">${shareButton()}</div>
+      </header>
       <div id="article-body" class="article-body"></div>
       <script type="application/json" id="article-data">${payload}</script>
       <noscript>Bật JavaScript để đọc toàn bộ bài viết và bình luận.</noscript>
@@ -48,17 +50,19 @@ function renderProduct(product, image) {
   const payload = JSON.stringify({
     id: product.id, name: product.name, price: product.price, image, variant: 'Mặc định', qty: 1
   }).replace(/</g, '\\u003c');
+  const discounted = Number(product.original_price) > Number(product.price);
   return `
-    <a class="detail-back" href="/products.html">← Tất cả sản phẩm</a>
+    <a class="detail-back" href="/products">← Tất cả sản phẩm</a>
     <div class="product-detail-layout product-page">
       <div class="product-gallery-main">
-        <img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" data-image-fallback />
+        <img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" />
       </div>
       <section class="product-detail-info">
         ${product.badge ? `<span class="tag">${escapeHtml(product.badge)}</span>` : ''}
         <h1>${escapeHtml(product.name)}</h1>
         <div class="price-block"><span class="price">${price(product.price)}</span>
-          ${product.original_price ? `<span class="price-old">${price(product.original_price)}</span>` : ''}
+          ${discounted ? `<span class="price-old">${price(product.original_price)}</span>
+            <span class="tag product-discount">Giảm ${Math.round((1 - product.price / product.original_price) * 100)}%</span>` : ''}
         </div>
         ${product.description ? `<p class="product-description">${escapeHtml(product.description)}</p>` : ''}
         ${story ? `<div class="product-story">
@@ -88,29 +92,39 @@ function metadata({ title, description, canonical, image, type }) {
     <meta name="twitter:image" content="${escapeHtml(image)}" />`;
 }
 
-export async function serveDetail(request, env, section, id) {
-  const origin = new URL(request.url).origin;
+export async function serveDetail(request, env, section, idOrSlug) {
+  const url = new URL(request.url);
+  const { origin } = url;
   const isBlog = section === 'blog';
-  const record = !id ? null : isBlog
-    ? await getPublicBlog(env.DB, id)
-    : await env.DB.prepare('SELECT * FROM products WHERE id = ? AND is_active = 1').bind(id).first();
+  const entries = idOrSlug ? await getDetailIndex(env.DB, section) : [];
+  const entry = entries.find(({ id, slug, is_active }) => is_active === 1 && (id === idOrSlug || slug === idOrSlug));
+  const record = !entry ? null : isBlog
+    ? await getPublicBlog(env.DB, entry.id)
+    : await env.DB.prepare('SELECT * FROM products WHERE id = ? AND is_active = 1').bind(entry.id).first();
+  const canonicalPath = entry ? detailPath(section, entry.slug) : '';
+  if (record && url.pathname !== canonicalPath) {
+    url.pathname = canonicalPath;
+    url.searchParams.delete('id');
+    url.searchParams.delete('slug');
+    return Response.redirect(url.href, 301);
+  }
   const asset = await env.ASSETS.fetch(new URL('/detail', origin));
   if (!asset.ok) throw new Error('Missing detail page template');
 
   const template = await asset.text();
   const label = isBlog ? 'Bài viết' : 'Sản phẩm';
-  const listing = isBlog ? '/blog.html' : '/products.html';
+  const listing = isBlog ? '/blog' : '/products';
   const head = record ? metadata({
     title: isBlog ? record.title : record.name,
     description: blogExcerpt(isBlog ? record.content : record.description) || 'Sữa Hạt Dana',
-    canonical: origin + detailPath(section, record.id),
+    canonical: origin + canonicalPath,
     image: new URL(imageUrl(record.image_url, origin), origin).href,
     type: isBlog ? 'article' : 'product'
   }) : `<title>${label} không tồn tại | Sữa Hạt Dana</title><meta name="robots" content="noindex" />`;
   let body;
   if (record) {
     const image = imageUrl(record.image_url, origin);
-    body = isBlog ? renderBlog(record, origin, image) : renderProduct(record, image);
+    body = isBlog ? renderBlog(record, origin) : renderProduct(record, image);
   } else {
     body = `<h1>${label} không tồn tại</h1><p><a class="detail-back" href="${listing}">← Quay lại danh sách</a></p>`;
   }

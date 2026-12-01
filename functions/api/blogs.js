@@ -1,4 +1,5 @@
 import { getPublicBlog, normalizeBlog } from '../blog-record.js';
+import { getDetailSlugs } from '../detail-slugs.js';
 
 /* ===================================================
    API: /api/blogs - Blog Public API
@@ -50,7 +51,8 @@ export async function onRequestGet(context) {
        FROM blogs b WHERE b.is_active = 1 ORDER BY b.created_at DESC`
     ).all();
 
-    return json({ ok: true, blogs: results.map(normalizeBlog) });
+    const slugs = await getDetailSlugs(env.DB, 'blog');
+    return json({ ok: true, blogs: results.map(blog => ({ ...normalizeBlog(blog), slug: slugs.get(blog.id) })) });
   } catch (err) {
     return json({ ok: false, message: err.message }, 500);
   }

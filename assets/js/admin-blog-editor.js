@@ -1,4 +1,4 @@
-import { BLOG_FONTS, BLOG_FONT_SIZES, blogFontName, renderBlogContent } from './blog-content.js';
+import { BLOG_FONTS, BLOG_FONT_SIZES, blogFontName, blogTextColor, renderBlogContent } from './blog-content.js';
 import { safeUrl } from './site-content.js';
 
 const modal = document.getElementById('blog-modal');
@@ -9,6 +9,7 @@ const toolbar = document.getElementById('blog-toolbar');
 const blockStyle = document.getElementById('blog-block-style');
 const fontFamily = document.getElementById('blog-font-family');
 const fontSize = document.getElementById('blog-font-size');
+const fontColor = document.getElementById('blog-font-color');
 const toggleButtons = [...toolbar.querySelectorAll('[aria-pressed]')];
 const coverImage = document.getElementById('blog-image-preview');
 const editorStatus = document.getElementById('blog-editor-status');
@@ -65,6 +66,7 @@ function updateToolbar() {
   if (blockStyle.selectedIndex === -1) blockStyle.value = '';
   fontFamily.value = blogFontName(document.queryCommandValue('fontName') || style.fontFamily);
   fontSize.value = BLOG_FONT_SIZES.includes(size) ? String(size) : '';
+  if (document.activeElement !== fontColor) fontColor.value = blogTextColor(style.color) || fontColor.defaultValue;
   for (const button of toggleButtons) {
     button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.command)));
   }
@@ -100,7 +102,7 @@ toolbar.addEventListener('mousedown', event => {
 });
 
 toolbar.addEventListener('change', event => {
-  const control = event.target.closest('select[data-command]');
+  const control = event.target.closest('select[data-command], input[type="color"][data-command]');
   if (!control?.value) return;
   const { command } = control.dataset;
   const value = command === 'fontSize'
