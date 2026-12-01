@@ -185,19 +185,6 @@ fields.coverFile.addEventListener('change', () => {
 });
 coverImage.addEventListener('error', () => { coverImage.hidden = true; });
 
-async function upload(file) {
-  const data = new FormData();
-  data.append('file', file);
-  const response = await fetch(`${API_BASE}/upload`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${adminToken}` },
-    body: data
-  });
-  const result = await response.json();
-  if (!result.ok) throw new Error(result.message || 'Không thể tải ảnh.');
-  return result.imageUrl;
-}
-
 function setBusy(busy, message = '') {
   form.querySelector('fieldset').disabled = busy;
   editor.contentEditable = String(!busy);
@@ -215,7 +202,7 @@ inlineImage.addEventListener('change', async () => {
   }
   setBusy(true, 'Đang tải ảnh trong bài…');
   try {
-    const src = await upload(file);
+    const src = await uploadAdminImage(file);
     const image = document.createElement('img');
     image.setAttribute('src', src);
     image.alt = alt.trim();
@@ -258,7 +245,7 @@ form.addEventListener('submit', async event => {
   setBusy(true, file ? 'Đang tải ảnh bìa…' : 'Đang lưu bài viết…');
   try {
     if (file) {
-      blog.image_url = await upload(file);
+      blog.image_url = await uploadAdminImage(file);
       fields.coverUrl.value = blog.image_url;
       fields.coverFile.value = '';
       previewCover();

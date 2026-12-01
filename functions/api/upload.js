@@ -61,7 +61,7 @@ export async function onRequestPost(context) {
 
     // Verify token presence
     if (!token) {
-      return json({ ok: false, message: 'Cần đăng nhập admin.' }, 401);
+      return json({ ok: false, message: 'Vui lòng đăng nhập lại trang quản trị để tải ảnh.' }, 401);
     }
 
     // Verify admin token strictly
@@ -69,7 +69,10 @@ export async function onRequestPost(context) {
       'SELECT s.user_id, u.role, u.email FROM sessions s JOIN users u ON s.user_id = u.id WHERE s.token = ? AND julianday(s.expires_at) > julianday("now")'
     ).bind(token).first();
 
-    if (!session || session.role !== 'admin' || !canBeAdmin(session)) {
+    if (!session) {
+      return json({ ok: false, message: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại trang quản trị rồi tải ảnh.' }, 401);
+    }
+    if (session.role !== 'admin' || !canBeAdmin(session)) {
       return json({ ok: false, message: 'Cần quyền quản trị để tải ảnh lên.' }, 403);
     }
 

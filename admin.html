@@ -1605,26 +1605,30 @@ function editProduct(p) {
   document.getElementById('product-modal').style.display = 'flex';
 }
 
+async function uploadAdminImage(file) {
+  if (!adminToken) throw new Error('Vui lòng đăng nhập lại trang quản trị để tải ảnh.');
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await fetch(`${API_BASE}/upload`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}` },
+    body: formData
+  });
+  const result = await response.json();
+  if (!response.ok || !result.ok) throw new Error(result.message || 'Không thể tải ảnh.');
+  return result.imageUrl;
+}
+
 async function uploadProductImage() {
-  const fileInput = document.getElementById('prod-image-file');
-  if (!fileInput.files || fileInput.files.length === 0) {
+  const file = document.getElementById('prod-image-file').files[0];
+  if (!file) {
     alert('Vui lòng chọn ảnh để tải lên.');
     return;
   }
-  const formData = new FormData();
-  formData.append('file', fileInput.files[0]);
-  formData.append('token', adminToken);
-  
   try {
-    const res = await fetch('/api/upload', { method: 'POST', body: formData });
-    const data = await res.json();
-    if (data.ok) {
-      document.getElementById('prod-image-url').value = data.imageUrl;
-      alert('Tải ảnh thành công!');
-    } else {
-      alert('Lỗi: ' + data.message);
-    }
-  } catch(err) { alert('Lỗi kết nối.'); }
+    document.getElementById('prod-image-url').value = await uploadAdminImage(file);
+    alert('Tải ảnh thành công!');
+  } catch(error) { alert(error.message || 'Không thể tải ảnh.'); }
 }
 
 async function saveProduct() {
