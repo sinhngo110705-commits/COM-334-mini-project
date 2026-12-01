@@ -1,5 +1,5 @@
 import { BLOG_FONTS, BLOG_FONT_SIZES, blogFontName, blogTextColor, renderBlogContent } from './blog-content.js';
-import { detailPath, safeUrl } from './site-content.js';
+import { blogExcerpt, detailPath, safeUrl } from './site-content.js';
 import { normalizeBlogSlug, slugify } from './slugs.js';
 
 const modal = document.getElementById('blog-modal');
@@ -17,6 +17,9 @@ const editorStatus = document.getElementById('blog-editor-status');
 const inlineImage = document.getElementById('blog-inline-image');
 const saveButton = document.getElementById('blog-save-button');
 const slugPreview = document.getElementById('blog-slug-preview');
+const descriptionCount = document.getElementById('blog-meta-description-count');
+const descriptionMode = document.getElementById('blog-meta-description-mode');
+const descriptionPreview = document.getElementById('blog-meta-description-preview');
 let currentSlug = '';
 let selection;
 let coverObjectUrl;
@@ -33,6 +36,17 @@ function previewSlug() {
 fields.title.addEventListener('input', previewSlug);
 fields.slug.addEventListener('input', previewSlug);
 
+function previewDescription() {
+  const field = fields.metaDescription;
+  const custom = field.value.trim();
+  descriptionCount.textContent = `${field.value.length}/${field.maxLength}`;
+  descriptionMode.textContent = custom ? 'Xem trước · Mô tả tùy chỉnh' : 'Xem trước · Đoạn trích tự động';
+  descriptionPreview.textContent = custom || blogExcerpt(editor.innerHTML) || 'Sữa Hạt Dana';
+}
+
+fields.metaDescription.addEventListener('input', previewDescription);
+editor.addEventListener('input', previewDescription);
+
 function previewCover() {
   if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl);
   const file = fields.coverFile.files[0];
@@ -43,7 +57,7 @@ function previewCover() {
   else coverImage.removeAttribute('src');
 }
 
-function open(blog) {
+function open(blog, focusDescription = false) {
   form.reset();
   selection = null;
   toggleButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
@@ -59,9 +73,10 @@ function open(blog) {
   fields.coverUrl.value = blog?.image_url || '';
   fields.active.value = blog && !blog.is_active ? '0' : '1';
   editor.replaceChildren(renderBlogContent(blog?.content, { wrapTables: false }));
+  previewDescription();
   previewCover();
   modal.style.display = 'flex';
-  fields.title.focus();
+  (focusDescription ? fields.metaDescription : fields.title).focus();
 }
 
 function rememberSelection() {

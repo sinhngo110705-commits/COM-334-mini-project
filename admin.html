@@ -182,6 +182,13 @@
     #blog-content a { color: #245a39; }
     #blog-content :is(th, td) { border-color: #cbd5e1; }
     .blog-slug-preview { display: block; margin-top: 5px; color: #cbd5e1; overflow-wrap: anywhere; }
+    .blog-seo { padding: 12px 14px; border: 1px solid #485769; border-radius: 10px; background: #171c29; }
+    .blog-seo label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+    .blog-seo small { color: #cbd5e1; }
+    .blog-seo-preview { margin-top: 10px; overflow-wrap: anywhere; }
+    #blog-meta-description-preview { margin-top: 2px; color: #f1f5f9; font-size: .875rem; }
+    .blog-seo-edit { padding: 0; color: #a7d6f5; text-align: left; font-size: .78rem; cursor: pointer; }
+    .blog-seo-edit:hover, .blog-seo-edit:focus-visible { text-decoration: underline; }
     .blog-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
     .blog-form-actions .admin-btn { width: auto; margin: 0; }
     #blog-editor-status { color: #cbd5e1; margin-top: 12px; }
@@ -570,10 +577,14 @@
             <option value="Sản phẩm">Sản phẩm</option>
           </select>
         </div>
-        <div class="admin-form-group">
-          <label for="blog-meta-description">Meta Description</label>
+        <div class="admin-form-group blog-seo">
+          <label for="blog-meta-description">Meta Description (mô tả SEO) <small id="blog-meta-description-count" aria-hidden="true"></small></label>
           <textarea id="blog-meta-description" name="metaDescription" class="admin-input" maxlength="160" rows="2" aria-describedby="blog-meta-description-hint"></textarea>
-          <small id="blog-meta-description-hint" class="blog-slug-preview">Tối đa 160 ký tự. Dùng làm mô tả trên trang danh mục blog và cho công cụ tìm kiếm.</small>
+          <small id="blog-meta-description-hint" class="blog-slug-preview">Tối đa 160 ký tự. Để trống để dùng đoạn trích từ nội dung bài viết.</small>
+          <div class="blog-seo-preview">
+            <small id="blog-meta-description-mode"></small>
+            <p id="blog-meta-description-preview"></p>
+          </div>
         </div>
         <div class="admin-form-group">
           <label for="blog-image-file">Ảnh bìa</label>
@@ -1310,7 +1321,10 @@ function renderBlogs(blogs) {
     return `
     <tr>
       <td><img src="${escapeHtml(b.image_url || 'assets/images/logo.jpeg')}" alt="" style="width:50px;height:50px;border-radius:8px;object-fit:cover" /></td>
-      <td style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(b.title)}">${escapeHtml(b.title)}</td>
+      <td style="max-width:240px">
+        <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(b.title)}">${escapeHtml(b.title)}</div>
+        <button type="button" class="blog-seo-edit" onclick="editBlog('${escapeHtml(b.id)}', true)">${b.meta_description ? 'Sửa mô tả SEO' : 'Thêm mô tả SEO'}</button>
+      </td>
       <td><span style="background:rgba(255,255,255,0.06);padding:3px 8px;border-radius:4px;font-size:0.8rem">${escapeHtml(b.category || '—')}</span></td>
       <td style="text-align:center"><span style="font-weight:700;color:#38bdf8">👁️ ${b.views || 0}</span></td>
       <td style="text-align:center">
@@ -1331,9 +1345,9 @@ function openBlogModal() {
   window.DanaBlogEditor.open();
 }
 
-function editBlog(blogId) {
+function editBlog(blogId, focusDescription = false) {
   const blog = adminBlogsCache[blogId];
-  if (blog) window.DanaBlogEditor.open(blog);
+  if (blog) window.DanaBlogEditor.open(blog, focusDescription);
 }
 
 async function deleteBlog(blogId) {
