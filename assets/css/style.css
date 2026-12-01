@@ -855,7 +855,6 @@ section { padding: var(--section-gap) 0; }
   font-size: 0.95rem;
   font-weight: 600;
   margin-bottom: 20px;
-  font-family: var(--font-body);
 }
 .footer-col ul li { margin-bottom: 10px; }
 .footer-col ul li a {
