@@ -46,7 +46,7 @@ export async function onRequestGet(context) {
 
     // 3. List all active blogs with view count and comment count
     const { results } = await env.DB.prepare(
-      `SELECT b.id, b.title, b.category, b.content, b.image_url, COALESCE(b.views, 0) as views, b.created_at,
+      `SELECT b.id, b.title, b.category, b.content, b.meta_description, b.image_url, COALESCE(b.views, 0) as views, b.created_at,
        (SELECT COUNT(*) FROM blog_comments WHERE blog_id = b.id) as comment_count
        FROM blogs b WHERE b.is_active = 1 ORDER BY b.created_at DESC`
     ).all();

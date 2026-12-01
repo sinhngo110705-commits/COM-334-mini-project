@@ -1,4 +1,4 @@
-import { normalizeBlog } from '../../blog-record.js';
+import { normalizeBlog, normalizeBlogCategory } from '../../blog-record.js';
 import { safeUrl } from '../../../assets/js/site-content.js';
 import { canBeAdmin, isDanaAdminAccount, isSeedPasswordHash } from '../../admin-access.js';
 import { availableSlug, getDetailIndex, getDetailSlugs } from '../../detail-slugs.js';
@@ -183,7 +183,7 @@ export async function onRequestGet(context) {
     if (section === 'blogs') {
       const { results } = await env.DB.prepare(`
         SELECT 
-          b.id, b.title, b.category, b.content, b.image_url, b.is_active,
+          b.id, b.title, b.category, b.content, b.meta_description, b.image_url, b.is_active,
           COALESCE(b.views, 0) as views,
           (SELECT COUNT(*) FROM blog_comments WHERE blog_id = b.id) as comment_count,
           b.created_at
@@ -299,6 +299,10 @@ export async function onRequestPost(context) {
         return json({ ok: false, message: 'Vui lòng nhập đầy đủ tiêu đề và nội dung bài viết.' }, 400);
       }
       const { id, category, image_url, is_active } = blog;
+      const metaDescription = typeof blog.meta_description === 'string' ? blog.meta_description.trim() : null;
+      if ((blog.meta_description != null && metaDescription === null) || (metaDescription?.length ?? 0) > 160) {
+        return json({ ok: false, message: 'Meta Description phải là văn bản tối đa 160 ký tự.' }, 400);
+      }
       if (title.length > 200 || content.length > 250000) {
         return json({ ok: false, message: 'Tiêu đề tối đa 200 ký tự và nội dung tối đa 250.000 ký tự.' }, 400);
       }
@@ -323,10 +327,10 @@ export async function onRequestPost(context) {
       const duplicate = () => json({ ok: false, message: 'Đường dẫn này đã thuộc về một bài viết khác. Hãy chọn đường dẫn khác.' }, 409);
       if (otherPaths.has(slug)) return duplicate();
 
-      const fields = [title, category || 'Dinh Dưỡng', content, image_url || null, is_active ?? 1];
+      const fields = [title, normalizeBlogCategory(category, id), content, metaDescription, image_url || null, is_active ?? 1];
       const statements = [existing
-        ? db.prepare('UPDATE blogs SET title=?, category=?, content=?, image_url=?, is_active=? WHERE id=?').bind(...fields, blogId)
-        : db.prepare('INSERT INTO blogs (title, category, content, image_url, is_active, id, views) VALUES (?,?,?,?,?,?,0)').bind(...fields, blogId)];
+        ? db.prepare('UPDATE blogs SET title=?, category=?, content=?, meta_description=COALESCE(?,meta_description), image_url=?, is_active=? WHERE id=?').bind(...fields, blogId)
+        : db.prepare('INSERT INTO blogs (title, category, content, meta_description, image_url, is_active, id, views) VALUES (?,?,?,?,?,?,?,0)').bind(...fields, blogId)];
 
       if (existing) {
         statements.push(db.prepare('UPDATE blog_slugs SET is_current = 0 WHERE blog_id = ? AND is_current = 1 AND slug <> ?').bind(blogId, slug));

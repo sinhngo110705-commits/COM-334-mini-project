@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS blogs (
   title TEXT NOT NULL,
   category TEXT,
   content TEXT,
+  meta_description TEXT,
   image_url TEXT,
   is_active INTEGER DEFAULT 1,
   views INTEGER DEFAULT 0,

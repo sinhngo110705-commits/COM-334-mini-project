@@ -744,6 +744,7 @@ section { padding: var(--section-gap) 0; }
   gap: 48px;
   text-align: center;
 }
+.stats-grid-about { grid-template-columns: repeat(3, 1fr); }
 .stat-item .stat-number {
   font-family: var(--font-heading);
   font-size: clamp(2.5rem, 5vw, 4rem);
@@ -762,32 +763,6 @@ section { padding: var(--section-gap) 0; }
   margin-bottom: 12px;
   display: block;
 }
-
-/* =================== RECIPE / FEATURE SECTION =================== */
-.recipe-section { background: var(--off-white); }
-.recipe-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-}
-.recipe-card {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--white);
-  box-shadow: var(--shadow-card);
-  transition: var(--transition-mid);
-  cursor: none;
-}
-.recipe-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
-.recipe-card-img { height: 220px; overflow: hidden; }
-.recipe-card-img img { height: 100%; transition: transform 0.6s ease; }
-.recipe-card:hover .recipe-card-img img { transform: scale(1.06); }
-.recipe-card-body { padding: 24px; }
-.recipe-card-cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.recipe-card-body h4 { margin-bottom: 8px; color: var(--dark); }
-.recipe-card-body p { font-size: 0.875rem; margin-bottom: 16px; }
-.recipe-card-footer { display: flex; align-items: center; justify-content: space-between; }
-.recipe-kcal { font-size: 0.8rem; color: var(--sage); font-weight: 600; }
 
 /* =================== COMMITMENTS SECTION =================== */
 .commitments-section {
@@ -872,6 +847,8 @@ section { padding: var(--section-gap) 0; }
 }
 .blog-card-body { padding: 24px; }
 .blog-meta { font-size: 0.78rem; color: var(--gray); margin-bottom: 10px; }
+.blog-card[hidden] { display: none; }
+#blog-empty-category { text-align: center; }
 .blog-card-body h4 { color: var(--dark); margin-bottom: 10px; transition: color 0.2s; }
 .blog-card:hover .blog-card-body h4 { color: var(--sage); }
 .blog-card-body p { font-size: 0.875rem; }
@@ -1403,10 +1380,11 @@ section { padding: var(--section-gap) 0; }
 
 @media (max-width: 768px) {
   :root { --section-gap: 60px; }
-  .grid-2, .grid-3, .recipe-cards, .commitments-grid, .blog-cards { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .commitments-grid, .blog-cards { grid-template-columns: 1fr; }
   .nav-links { display: none; }
   .hamburger { display: flex; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid-about .stat-item:last-child { grid-column: 1 / -1; }
   .footer-main { grid-template-columns: 1fr; }
   .hero-actions { flex-direction: column; }
   .hero-actions .btn { width: 100%; justify-content: center; }

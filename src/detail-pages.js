@@ -117,7 +117,7 @@ export async function serveDetail(request, env, section, idOrSlug) {
   const listing = isBlog ? '/blog' : '/products';
   const head = record ? metadata({
     title: isBlog ? record.title : record.name,
-    description: blogExcerpt(isBlog ? record.content : record.description) || 'Sữa Hạt Dana',
+    description: (isBlog && record.meta_description) || blogExcerpt(isBlog ? record.content : record.description) || 'Sữa Hạt Dana',
     canonical: origin + canonicalPath,
     image: new URL(imageUrl(record.image_url, origin), origin).href,
     type: isBlog ? 'article' : 'product'

@@ -54,8 +54,8 @@ function open(blog) {
   currentSlug = blog?.slug || '';
   fields.slug.value = currentSlug;
   previewSlug();
-  fields.category.value = blog?.category || 'Dinh Dưỡng';
-  if (!fields.category.value) fields.category.value = 'Dinh Dưỡng';
+  fields.category.value = blog?.category === 'Sản phẩm' ? 'Sản phẩm' : 'Dinh dưỡng';
+  fields.metaDescription.value = blog?.meta_description || '';
   fields.coverUrl.value = blog?.image_url || '';
   fields.active.value = blog && !blog.is_active ? '0' : '1';
   editor.replaceChildren(renderBlogContent(blog?.content, { wrapTables: false }));
@@ -234,6 +234,7 @@ form.addEventListener('submit', async event => {
     title,
     slug,
     category: fields.category.value,
+    meta_description: fields.metaDescription.value.trim(),
     image_url: fields.coverUrl.value.trim(),
     content: clean.children.length ? clean.innerHTML : `<p>${clean.innerHTML}</p>`,
     is_active: Number(fields.active.value)

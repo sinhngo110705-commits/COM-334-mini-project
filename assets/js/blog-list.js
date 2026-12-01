@@ -1,4 +1,5 @@
 import { blogExcerpt, detailPath, displayImageUrl, escapeHtml, DISPLAY_LOGO } from './site-content.js';
+import { slugify } from './slugs.js';
 
 const FEATURED = document.getElementById('featured-blog-container');
 const grid = document.getElementById('blog-grid') || document.getElementById('home-blog-grid');
@@ -19,7 +20,8 @@ if (legacyId) {
 
 function blogCard(blog, featured = false) {
   const title = escapeHtml(blog.title);
-  const category = (blog.category || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '-');
+  const category = slugify(blog.category);
+  const description = (listing && blog.meta_description) || blogExcerpt(blog.content, featured ? 160 : 100);
   const date = (blog.created_at || '').split(/\D/).slice(0, 3).reverse().join('/');
   const heading = listing ? 'h2' : 'h3';
   return `
@@ -31,7 +33,7 @@ function blogCard(blog, featured = false) {
       <div class="blog-card-body">
         <p class="blog-meta">${escapeHtml(date)} · ${blog.views || 0} lượt xem · ${blog.comment_count || 0} bình luận</p>
         <${heading}>${title}</${heading}>
-        <p>${escapeHtml(blogExcerpt(blog.content, featured ? 160 : 100))}</p>
+        <p>${escapeHtml(description)}</p>
         <span class="read-more">Đọc bài viết →</span>
       </div>
     </a>`;
@@ -54,12 +56,23 @@ async function loadBlogs() {
       if (img.complete && !img.naturalWidth) fallback();
     });
 
-    tabs.forEach(tab => tab.addEventListener('click', () => {
-      tabs.forEach(item => item.classList.toggle('active', item === tab));
-      document.querySelectorAll('.blog-card').forEach(card => {
-        card.hidden = tab.dataset.filter !== 'all' && card.dataset.category !== tab.dataset.filter;
-      });
-    }));
+    if (listing) {
+      const cards = document.querySelectorAll('.blog-card[data-category]');
+      const empty = document.getElementById('blog-empty-category');
+      const filter = tab => {
+        tabs.forEach(item => {
+          item.classList.toggle('active', item === tab);
+          item.setAttribute('aria-pressed', String(item === tab));
+        });
+        cards.forEach(card => {
+          card.hidden = tab.dataset.filter !== 'all' && card.dataset.category !== tab.dataset.filter;
+        });
+        empty.hidden = Array.from(cards).some(card => !card.hidden);
+      };
+      tabs.forEach(tab => tab.addEventListener('click', () => filter(tab)));
+      const category = new URLSearchParams(location.search).get('category');
+      filter(Array.from(tabs).find(tab => tab.dataset.filter === category) || tabs[0]);
+    }
   } catch {
     grid.textContent = 'Không thể tải bài viết. Vui lòng thử lại sau.';
   }
