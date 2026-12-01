@@ -1,4 +1,4 @@
-import { blogExcerpt, detailPath, escapeHtml, imageUrl, LOGO } from './site-content.js';
+import { blogExcerpt, detailPath, displayImageUrl, escapeHtml, DISPLAY_LOGO } from './site-content.js';
 
 const FEATURED = document.getElementById('featured-blog-container');
 const grid = document.getElementById('blog-grid') || document.getElementById('home-blog-grid');
@@ -25,7 +25,7 @@ function blogCard(blog, featured = false) {
   return `
     <a href="${detailPath('blog', blog.slug || blog.id)}" class="blog-card${featured ? ' blog-featured' : ''}" data-category="${escapeHtml(category)}">
       <div class="blog-card-img">
-        <img src="${escapeHtml(imageUrl(blog.image_url))}" alt="${title}" loading="lazy" />
+        <img src="${escapeHtml(displayImageUrl(blog.image_url))}" alt="${title}" loading="lazy" decoding="async" />
         <span class="blog-card-cat">${escapeHtml(blog.category || 'Blog')}</span>
       </div>
       <div class="blog-card-body">
@@ -49,7 +49,7 @@ async function loadBlogs() {
     if (listing) FEATURED.innerHTML = blogCard(data.blogs[0], true);
     grid.innerHTML = (listing ? data.blogs.slice(1) : data.blogs.slice(0, 3)).map(blog => blogCard(blog)).join('');
     document.querySelectorAll('.blog-card img').forEach(img => {
-      const fallback = () => { img.src = LOGO; };
+      const fallback = () => { img.src = DISPLAY_LOGO; };
       img.addEventListener('error', fallback, { once: true });
       if (img.complete && !img.naturalWidth) fallback();
     });

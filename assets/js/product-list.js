@@ -1,4 +1,4 @@
-import { detailPath, escapeHtml, imageUrl, LOGO } from './site-content.js';
+import { detailPath, displayImageUrl, escapeHtml, DISPLAY_LOGO } from './site-content.js';
 
 const grid = document.getElementById('product-grid') || document.getElementById('featured-products-grid');
 const featured = grid?.id === 'featured-products-grid';
@@ -29,7 +29,7 @@ function card(product) {
     <article class="product-card tilt-card" style="animation:scaleIn .4s ease forwards">
       <a href="${url}" class="product-card-img" aria-label="${name}">
         ${product.badge ? `<span class="product-card-badge">${escapeHtml(product.badge)}</span>` : ''}
-        <img src="${escapeHtml(imageUrl(product.image_url))}" alt="${name}" loading="lazy" />
+        <img src="${escapeHtml(displayImageUrl(product.image_url))}" alt="${name}" loading="lazy" decoding="async" />
       </a>
       <div class="product-card-body">
         ${tags ? `<div class="product-card-tags">${tags}</div>` : ''}
@@ -59,7 +59,7 @@ async function loadProducts(category = 'all') {
     products = new Map(visible.map(product => [product.id, product]));
     grid.innerHTML = visible.length ? visible.map(card).join('') : '<p>Không tìm thấy sản phẩm nào.</p>';
     grid.querySelectorAll('img').forEach(img => {
-      const fallback = () => { img.src = LOGO; };
+      const fallback = () => { img.src = DISPLAY_LOGO; };
       img.addEventListener('error', fallback, { once: true });
       if (img.complete && !img.naturalWidth) fallback();
     });
@@ -81,7 +81,7 @@ grid?.addEventListener('click', event => {
   const product = products.get(button.dataset.productId);
   if (!product) return;
   Cart.addItem({
-    id: product.id, name: product.name, price: product.price, image: imageUrl(product.image_url),
+    id: product.id, name: product.name, price: product.price, image: displayImageUrl(product.image_url),
     variant: 'Mặc định', qty: 1
   });
 });

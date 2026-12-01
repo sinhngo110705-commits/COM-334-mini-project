@@ -1,5 +1,5 @@
 import { getPublicBlog } from '../functions/blog-record.js';
-import { blogExcerpt, detailPath, escapeHtml, imageUrl, safeUrl } from '../assets/js/site-content.js';
+import { blogExcerpt, detailPath, displayImageUrl, escapeHtml, imageUrl, safeUrl } from '../assets/js/site-content.js';
 import { PRODUCT_STORIES } from './product-stories.js';
 import { getDetailIndex } from '../functions/detail-slugs.js';
 
@@ -124,8 +124,7 @@ export async function serveDetail(request, env, section, idOrSlug) {
   }) : `<title>${label} không tồn tại | Sữa Hạt Dana</title><meta name="robots" content="noindex" />`;
   let body;
   if (record) {
-    const image = imageUrl(record.image_url, origin);
-    body = isBlog ? renderBlog(record, origin) : renderProduct(record, image);
+    body = isBlog ? renderBlog(record, origin) : renderProduct(record, displayImageUrl(record.image_url, origin));
   } else {
     body = `<h1>${label} không tồn tại</h1><p><a class="detail-back" href="${listing}">← Quay lại danh sách</a></p>`;
   }

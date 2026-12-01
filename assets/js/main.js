@@ -1,23 +1,10 @@
 /* ===================================================
    SỮAHẠT DANA - Main JavaScript
-   Handles: GSAP animations, Lenis scroll, Particles, Cursor, Navbar
+   Handles: Particles, Cursor, Navbar and page interactions
    hnguyenworks.id.vn
    =================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-
-  // =================== LOADING SCREEN ===================
-  const loadingScreen = document.getElementById('loading-screen');
-  if (loadingScreen) {
-    setTimeout(() => {
-      loadingScreen.classList.add('hidden');
-      document.body.style.overflow = '';
-      initHeroAnimations();
-    }, 1900);
-    document.body.style.overflow = 'hidden';
-  } else {
-    initHeroAnimations();
-  }
 
   // =================== CUSTOM CURSOR ===================
   const cursor = document.getElementById('cursor');
@@ -51,28 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // =================== SMOOTH SCROLL (Lenis) ===================
-  // ĐÃ TẮT: Theo phản hồi người dùng, thư viện JS smooth scroll tạo cảm giác delay/lag khi lăn chuột.
-  // Trình duyệt sẽ dùng lại cuộn tự nhiên truyền thống (Native Scroll) để hoàn toàn không bị trễ.
-  /*
-  let lenis;
-  if (typeof Lenis !== 'undefined') {
-    lenis = new Lenis({ 
-      lerp: 0.12,
-      smoothWheel: true, 
-      syncTouch: true 
-    });
-    
-    if (typeof gsap !== 'undefined') {
-      gsap.ticker.add((time) => { lenis.raf(time * 1000) });
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      function rafLoop(time) { lenis.raf(time); requestAnimationFrame(rafLoop); }
-      requestAnimationFrame(rafLoop);
-    }
-  }
-  */
-
   // =================== NAVBAR ===================
   const navbar = document.querySelector('.navbar');
   if (navbar) {
@@ -101,52 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setMenuOpen(false);
         hamburger.focus();
       }
-    });
-  }
-
-  // =================== HERO ANIMATIONS (GSAP) ===================
-  function initHeroAnimations() {
-    if (typeof gsap === 'undefined') return;
-
-    // Register plugins
-    if (gsap.registerPlugin && typeof ScrollTrigger !== 'undefined') {
-      gsap.registerPlugin(ScrollTrigger);
-    }
-
-    const heroLabel = document.querySelector('.hero-label');
-    const heroWords = document.querySelectorAll('.hero-title .word');
-    const heroSub   = document.querySelector('.hero-subtitle');
-    const heroActs  = document.querySelector('.hero-actions');
-    const heroImg   = document.querySelector('.hero-image');
-    const scrollInd = document.querySelector('.hero-scroll-indicator');
-
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-    if (heroLabel) tl.to(heroLabel, { opacity: 1, y: 0, duration: 0.7 }, 0.1);
-    if (heroWords.length) {
-      tl.to(heroWords, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.3);
-    }
-    if (heroSub)   tl.to(heroSub,   { opacity: 1, y: 0, duration: 0.7 }, 0.8);
-    if (heroActs)  tl.to(heroActs,  { opacity: 1, y: 0, duration: 0.7 }, 1.0);
-    if (heroImg)   tl.to(heroImg,   { opacity: 1, x: 0, duration: 1.0 }, 0.5);
-    if (scrollInd) tl.to(scrollInd, { opacity: 1, duration: 0.7 }, 1.4);
-
-    // Hero parallax on scroll
-    const heroBg = document.querySelector('.hero-bg');
-    if (heroBg && typeof ScrollTrigger !== 'undefined') {
-      gsap.to(heroBg, {
-        yPercent: 35,
-        ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-      });
-    }
-
-    // Section reveals via ScrollTrigger
-    document.querySelectorAll('[data-gsap="fade-up"]').forEach(el => {
-      gsap.from(el, {
-        opacity: 0, y: 50, duration: 0.85, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 88%', end: 'bottom 20%', once: true }
-      });
     });
   }
 
@@ -239,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // =================== HERO PARTICLE CANVAS ===================
   const canvas = document.getElementById('hero-canvas');
-  if (canvas) {
+  if (canvas && matchMedia('(min-width: 1025px) and (prefers-reduced-motion: no-preference)').matches) {
     const ctx = canvas.getContext('2d');
     let particles = [];
     let animFrame;
@@ -292,7 +211,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resizeCanvas();
     initParticles();
-    loop();
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(animFrame);
+      if (entry.isIntersecting) animFrame = requestAnimationFrame(loop);
+    }).observe(canvas);
     const ro = new ResizeObserver(() => { resizeCanvas(); initParticles(); });
     ro.observe(canvas.parentElement || document.body);
   }

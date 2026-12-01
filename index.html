@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://hnguyenworks.id.vn/" />
   <meta property="og:image" content="https://hnguyenworks.id.vn/assets/images/logo.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpeg" />
+  <link rel="icon" type="image/webp" href="assets/images/logo.webp" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <link rel="stylesheet" href="assets/css/animations.css" />
   <script type="application/ld+json">
@@ -37,17 +37,12 @@
     }
   }
   </script>
-  <!-- GSAP -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <!-- Lenis Smooth Scroll -->
-  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
   <link rel="stylesheet" href="assets/css/details.css" />
 </head>
 <body>
 
 <!-- Loading Screen -->
-<div id="loading-screen">
+<div id="loading-screen" aria-hidden="true">
   <div class="loading-logo">🌱 Dana</div>
   <div class="loading-bar"><div class="loading-bar-fill"></div></div>
   <p style="font-size:0.85rem;color:var(--gray);margin-top:8px;">Đang tải...</p>
@@ -64,7 +59,7 @@
 <header class="navbar" id="navbar">
   <div class="nav-inner">
     <a href="/" class="nav-logo">
-      <img src="assets/images/logo.jpeg" alt="Dana Logo" class="logo-icon" style="width:42px;height:42px;border-radius:12px;object-fit:cover" />
+      <img src="assets/images/logo.webp" alt="Dana Logo" class="logo-icon" style="width:42px;height:42px;border-radius:12px;object-fit:cover" />
       <span>Dana</span>
     </a>
     <nav class="nav-links">
@@ -106,7 +101,7 @@
 <!-- =================== HERO =================== -->
 <section class="hero" id="hero">
   <div class="hero-bg"></div>
-  <canvas id="hero-canvas"></canvas>
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="container">
     <div class="hero-content">
       <div class="hero-label">
@@ -133,7 +128,7 @@
     </div>
   </div>
   <div class="hero-image">
-    <img src="assets/images/products/almond.png" alt="Sữa Hạt Dana" />
+    <img src="assets/images/products/almond.webp" alt="Sữa Hạt Dana" width="800" height="800" loading="lazy" decoding="async" />
   </div>
   <div class="hero-scroll-indicator">
     <div class="scroll-line"></div>
@@ -230,7 +225,7 @@
     <div class="recipe-cards" data-stagger>
       <div class="recipe-card">
         <div class="recipe-card-img">
-          <img src="assets/images/blog/blog2.png" alt="Buổi sáng với sữa hạt" loading="lazy" />
+          <img src="assets/images/blog/blog2.webp" alt="Buổi sáng với sữa hạt" loading="lazy" decoding="async" />
         </div>
         <div class="recipe-card-body">
           <div class="recipe-card-cats"><span class="tag">Buổi sáng</span><span class="tag">Đơn giản</span></div>
@@ -244,7 +239,7 @@
       </div>
       <div class="recipe-card">
         <div class="recipe-card-img">
-          <img src="assets/images/blog/blog1.png" alt="Smoothie từ sữa hạt" loading="lazy" />
+          <img src="assets/images/blog/blog1.webp" alt="Smoothie từ sữa hạt" loading="lazy" decoding="async" />
         </div>
         <div class="recipe-card-body">
           <div class="recipe-card-cats"><span class="tag">Workout</span><span class="tag">Protein cao</span></div>
@@ -258,7 +253,7 @@
       </div>
       <div class="recipe-card">
         <div class="recipe-card-img">
-          <img src="assets/images/blog/blog3.png" alt="Sữa hạt buổi tối" loading="lazy" />
+          <img src="assets/images/blog/blog3.webp" alt="Sữa hạt buổi tối" loading="lazy" decoding="async" />
         </div>
         <div class="recipe-card-body">
           <div class="recipe-card-cats"><span class="tag">Buổi tối</span><span class="tag">An thần</span></div>
@@ -353,7 +348,7 @@
   <div class="container footer-main">
     <div class="footer-brand">
       <div class="nav-logo">
-        <img src="assets/images/logo.jpeg" alt="Dana Logo" class="logo-icon" style="width:42px;height:42px;border-radius:12px;object-fit:cover" />
+        <img src="assets/images/logo.webp" alt="Dana Logo" class="logo-icon" style="width:42px;height:42px;border-radius:12px;object-fit:cover" />
         <span>Dana</span>
       </div>
       <p>Sữa Hạt Dana – Thức uống dinh dưỡng thuần tự nhiên dành cho lối sống lành mạnh của người Việt.</p>
