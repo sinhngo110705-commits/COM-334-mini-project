@@ -22,7 +22,7 @@ export async function onRequestGet(context) {
     const bindings = [];
 
     if (category && category !== 'all') {
-      query += ' AND category = ?';
+      query += ' AND category = ? COLLATE NOCASE';
       bindings.push(category);
     }
 
